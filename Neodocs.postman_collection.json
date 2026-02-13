@@ -1,0 +1,271 @@
+{
+  "info": {
+    "_postman_id": "8c408b01-c395-4f01-9932-2aad96a5db54",
+    "name": "Neodocs",
+    "description": "This project implements a local HTTP backend API to ingest and retrieve test data. It intentionally avoids web frameworks and ORMs to demonstrate manual validation, explicit transaction handling, and structured logging.\n\n- Language: Python\n    \n- Database: SQLite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "37687945"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('Response time is acceptable (under 2000ms)', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})",
+              "",
+              "pm.test('Content-Type header is present', function () {",
+              "    pm.response.to.have.header('Content-Type');",
+              "})",
+              "",
+              "pm.test('Response body is valid JSON', function () {",
+              "    pm.response.to.be.json;",
+              "})",
+              "",
+              "pm.test('Health check response indicates service is healthy', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('object');",
+              "    if (jsonData.status) {",
+              "        pm.expect(jsonData.status).to.be.oneOf([",
+              "            'ok',",
+              "            'healthy',",
+              "            'up',",
+              "            'OK',",
+              "            'HEALTHY',",
+              "            'UP'",
+              "        ]);",
+              "    }",
+              "    if (jsonData.health) {",
+              "        pm.expect(jsonData.health).to.be.oneOf([",
+              "            'ok',",
+              "            'healthy',",
+              "            'up',",
+              "            'OK',",
+              "            'HEALTHY',",
+              "            'UP'",
+              "        ]);",
+              "    }",
+              "})",
+              "",
+              "pm.test('Response is not an error response', function () {",
+              "    pm.response.to.not.have.status(500);",
+              "    pm.response.to.not.have.status(503);",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "health"
+          ]
+        },
+        "description": "To check the endpoint is working or not"
+      },
+      "response": []
+    },
+    {
+      "name": "Insert-tests",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK or 201 Created', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([",
+              "        200,",
+              "        201",
+              "    ]);",
+              "})",
+              "",
+              "pm.test('Response time is acceptable (under 3000ms)', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "})",
+              "",
+              "pm.test('Content-Type header is present', function () {",
+              "    pm.response.to.have.header('Content-Type');",
+              "})",
+              "",
+              "pm.test('Response body is valid JSON', function () {",
+              "    pm.response.to.be.json;",
+              "})",
+              "",
+              "pm.test('Response contains success indicator or created data', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('object');",
+              "    const hasSuccessField = jsonData.success !== undefined || jsonData.message !== undefined || jsonData.id !== undefined || jsonData.data !== undefined || jsonData.inserted !== undefined;",
+              "    pm.expect(hasSuccessField).to.be.true;",
+              "})",
+              "",
+              "pm.test('If success field exists, it should be true', function () {",
+              "    const jsonData = pm.response.json();",
+              "    if (jsonData.success !== undefined) {",
+              "        pm.expect(jsonData.success).to.be.true;",
+              "    }",
+              "})",
+              "",
+              "pm.test('If message field exists, it should indicate success', function () {",
+              "    const jsonData = pm.response.json();",
+              "    if (jsonData.message) {",
+              "        pm.expect(jsonData.message.toLowerCase()).to.include.oneOf([",
+              "            'success',",
+              "            'created',",
+              "            'inserted',",
+              "            'added'",
+              "        ]);",
+              "    }",
+              "})",
+              "",
+              "pm.test('Response is not a server error', function () {",
+              "    pm.response.to.not.have.status(500);",
+              "    pm.response.to.not.have.status(502);",
+              "    pm.response.to.not.have.status(503);",
+              "})",
+              "",
+              "pm.test('Response is not a client error (400 Bad Request)', function () {",
+              "    pm.response.to.not.have.status(400);",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"test_id\": \"T003\",\r\n  \"patient_id\": \"P001\",\r\n  \"clinic_id\": \"C001\",\r\n  \"test_type\": \"Blood\",\r\n  \"result\": \"Normal\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/tests",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tests"
+          ]
+        },
+        "description": "Insert some tests"
+      },
+      "response": []
+    },
+    {
+      "name": "get-test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('Response time is acceptable (under 2000ms)', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})",
+              "",
+              "pm.test('Content-Type header is present', function () {",
+              "    pm.response.to.have.header('Content-Type');",
+              "})",
+              "",
+              "pm.test('Response body is valid JSON', function () {",
+              "    pm.response.to.be.json;",
+              "})",
+              "",
+              "pm.test('Response contains data array or object', function () {",
+              "    const jsonData = pm.response.json();",
+              "    const isValidStructure = Array.isArray(jsonData) || typeof jsonData === 'object' && jsonData !== null;",
+              "    pm.expect(isValidStructure).to.be.true;",
+              "})",
+              "",
+              "pm.test('If response is array, validate each item structure', function () {",
+              "    const jsonData = pm.response.json();",
+              "    if (Array.isArray(jsonData)) {",
+              "        jsonData.forEach(function (item, index) {",
+              "            pm.expect(item).to.be.an('object', `Item at index ${ index } should be an object`);",
+              "        });",
+              "    } else if (jsonData.data && Array.isArray(jsonData.data)) {",
+              "        jsonData.data.forEach(function (item, index) {",
+              "            pm.expect(item).to.be.an('object', `Item at index ${ index } should be an object`);",
+              "        });",
+              "    }",
+              "})",
+              "",
+              "pm.test('Response contains clinic_id related data when results exist', function () {",
+              "    const jsonData = pm.response.json();",
+              "    const dataArray = Array.isArray(jsonData) ? jsonData : jsonData.data || [];",
+              "    if (dataArray.length > 0) {",
+              "        dataArray.forEach(function (item) {",
+              "            if (item.clinic_id) {",
+              "                pm.expect(item.clinic_id).to.equal('C001');",
+              "            }",
+              "        });",
+              "    }",
+              "})",
+              "",
+              "pm.test('Response is not a server error', function () {",
+              "    pm.response.to.not.have.status(500);",
+              "    pm.response.to.not.have.status(502);",
+              "    pm.response.to.not.have.status(503);",
+              "})",
+              "",
+              "pm.test('Response is not a 404 Not Found', function () {",
+              "    pm.response.to.not.have.status(404);",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/tests?clinic_id=C001",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "tests"
+          ],
+          "query": [
+            {
+              "key": "clinic_id",
+              "value": "C001"
+            }
+          ]
+        },
+        "description": "Get the client details by client_id"
+      },
+      "response": []
+    }
+  ]
+}
